@@ -14,7 +14,8 @@
  * of any kind. The function is only reachable inside the owner-only
  * Students manager.
  */
-import { profileCompletion, type StudentProfile } from "@/lib/student";
+import { type StudentProfile } from "@/lib/student";
+import { formCompletion } from "@/lib/profileForm";
 
 export interface StudentSource {
     account: { id: string; email: string; accountStatus: string; createdAt: string };
@@ -42,9 +43,12 @@ export const EXPORT_HEADERS = [
     "Account status",
     "Profile completion %",
     "Profile status",
+    "Google Sheets sync status",
+    "Sheets last synced",
+    "Form submitted on",
 ] as const;
 
-const COLUMN_WIDTHS = [38, 26, 30, 16, 16, 18, 18, 15, 16, 22, 36, 13, 15, 26, 15, 13, 12, 14];
+const COLUMN_WIDTHS = [38, 26, 30, 16, 16, 18, 18, 15, 16, 22, 36, 13, 15, 26, 15, 13, 12, 14, 16, 18, 18];
 
 function text(v: unknown): string {
     return v === null || v === undefined ? "" : String(v);
@@ -55,7 +59,7 @@ function text(v: unknown): string {
  *  Date (or null) so Excel formats it as a date. */
 export function buildStudentExportRows(sources: StudentSource[]): (string | number | Date | null)[][] {
     return sources.map(({ account, profile }) => {
-        const completion = profileCompletion(profile);
+        const completion = formCompletion(profile, account.email);
         const reg = account.createdAt ? new Date(account.createdAt) : null;
         return [
             account.id,
@@ -76,6 +80,9 @@ export function buildStudentExportRows(sources: StudentSource[]): (string | numb
             account.accountStatus,
             completion.percent,
             completion.complete ? "Complete" : "Incomplete",
+            text(profile?.sheet_sync_status) || "pending",
+            text(profile?.sheet_synced_at),
+            text(profile?.form_submitted_at),
         ];
     });
 }
@@ -94,7 +101,7 @@ export function filterStudentSources(sources: StudentSource[], filter: StudentFi
     return sources.filter(({ account, profile }) => {
         if (filter.status !== "all" && account.accountStatus !== filter.status) return false;
         if (filter.completion !== "all") {
-            const complete = profileCompletion(profile).complete;
+            const complete = formCompletion(profile, account.email).complete;
             if (filter.completion === "complete" && !complete) return false;
             if (filter.completion === "incomplete" && complete) return false;
         }

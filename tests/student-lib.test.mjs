@@ -374,9 +374,12 @@ before(async () => {
   const studentSrc = readFileSync(new URL("../lib/student.ts", import.meta.url), "utf8");
   const t1 = ts.transpileModule(studentSrc, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
   writeFileSync(join(exportDir, "student.mjs"), t1.outputText.replaceAll('"@/lib/supabase"', '"./supabase-stub.mjs"'));
+  const pfSrc = readFileSync(new URL("../lib/profileForm.ts", import.meta.url), "utf8");
+  const tpf = ts.transpileModule(pfSrc, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+  writeFileSync(join(exportDir, "profileForm.mjs"), tpf.outputText);
   const exportSrc = readFileSync(new URL("../lib/students-export.ts", import.meta.url), "utf8");
   const t2 = ts.transpileModule(exportSrc, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-  writeFileSync(join(exportDir, "students-export.mjs"), t2.outputText.replaceAll('"@/lib/student"', '"./student.mjs"'));
+  writeFileSync(join(exportDir, "students-export.mjs"), t2.outputText.replaceAll('"@/lib/student"', '"./student.mjs"').replaceAll('"@/lib/profileForm"', '"./profileForm.mjs"'));
   exporter = await import(`file://${join(exportDir, "students-export.mjs")}`);
 });
 
@@ -389,6 +392,24 @@ const FULL_PROFILE = {
   education_history: "BSc, University of Rajasthan", graduation_year: 2025,
   cgpa: "8.9", english_proficiency: "IELTS 7.5",
   notes_from_student: "Needs hostel guidance", created_at: "2026-11-01T10:00:00Z", updated_at: "2026-11-02T10:00:00Z",
+  // Enrolment-form fields (Migration 015) — filled so the fixture is
+  // also complete under the 49-question form completion.
+  preferred_level_of_study: "Master's Degree", first_name: "Asha", middle_name: "", last_name: "Verma",
+  mother_name: "Sunita Verma", father_name: "Rajesh Verma", gender: "Female", citizenship: "India",
+  passport_issue_date: "2021-03-01", passport_expiry_date: "2031-02-28", passport_issued_by: "Government of India",
+  country_of_birth: "India", place_of_birth: "Jaipur", address_as_per_passport: "12 MG Road, Jaipur",
+  email_id: "asha@example.com", emergency_contact: "Rajesh Verma +91 98290 00000",
+  edu1_level: "Higher Secondary (12th)", edu1_program_name: "Science", edu1_institution: "Seedling Academy, Jaipur",
+  edu1_qualification: "CBSE Class XII", edu1_issue_date: "2021-05-01", edu1_expected: "2021",
+  edu1_programme_length: "2 Years", edu1_status: "Completed", edu1_medium: "English", edu1_gpa: "92", edu1_gpa_max: "100",
+  edu2_level: "Bachelor's Degree", edu2_program_name: "BSc Computer Science", edu2_institution: "University of Rajasthan, Jaipur",
+  edu2_qualification: "BSc", edu2_issue_date: "2025-06-01", edu2_expected: "2025",
+  edu2_programme_length: "3 Years", edu2_status: "Completed", edu2_medium: "English", edu2_gpa: "8.9", edu2_gpa_max: "10",
+  native_language: "Hindi", foreign_language: "English", english_proficiency_status: "IELTS",
+  language_proficiency_level: "C1", total_period_studies: "More than 15 Years", applied_abroad_before: "No",
+  consent_data_privacy: true, consent_accuracy: true, consent_parent_guardian: false,
+  consent_given_at: "2026-11-02T09:00:00Z", form_submitted_at: "2026-11-02T09:00:00Z",
+  sheet_sync_status: "synced", sheet_synced_at: "2026-11-02T09:01:00Z", sheet_sync_error: null, sheet_row_number: 2,
 };
 
 test("C1 completion of a missing profile is 0% with every field missing", () => {
@@ -431,12 +452,14 @@ const SOURCE_B = { account: { id: "u-2", email: "pending@example.com", accountSt
 
 test("X1 export rows: real dates, no passport number anywhere, completion matches", () => {
   const rows = exporter.buildStudentExportRows([SOURCE_A, SOURCE_B]);
-  assert.equal(exporter.EXPORT_HEADERS.length, 18);
+  assert.equal(exporter.EXPORT_HEADERS.length, 21);
   assert.equal(rows.length, 2);
   assert.ok(rows[0][14] instanceof Date, "registration date must be a Date");
   assert.equal(rows[0][16], 100);
   assert.equal(rows[0][17], "Complete");
-  assert.equal(rows[1][16], 0);
+  assert.equal(rows[0][18], "synced");
+  assert.equal(rows[1][16], 2); // null profile: only Q1 (account email) counts — 1 of 46 required
+  assert.equal(rows[1][17], "Incomplete");
   assert.equal(rows[1][17], "Incomplete");
   assert.ok(!JSON.stringify(rows).includes("P1234567"), "passport number must never appear in export rows");
 });

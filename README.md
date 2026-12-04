@@ -127,3 +127,52 @@ database rules are). Sections:
 
 Until the database is connected, admin sections show a clear "not
 connected" notice instead of fake data.
+
+---
+
+## Student Profile Form + Google Sheets Sync (Dec 2026)
+
+The Student Profile now contains the complete 49-question enrolment form
+(the owner's original Google Form, in its exact order and wording; all
+document-upload questions are excluded by design — documents are handled
+separately). Profiles save to Supabase first; a Supabase Edge Function
+(`sheet-sync`) then mirrors each profile into ONE Google Sheets workbook —
+**"N92 Edu-Italia – Student Database"**
+(ID `1USjfPRBvD0PA-zoTm0CESw59Wl8itArT263mhtP2HhU`) — with 6 tabs
+(All Students · Personal Information · Academic Information ·
+Family Information · Contact Information · Other Profile Information).
+Each student has exactly ONE row per tab, matched by Supabase user ID:
+updates rewrite the same row, never a duplicate.
+
+**Key files**
+
+- `lib/profileForm.ts` — the 49 questions, sections, dropdown lists,
+  consent texts and the sheet layout (single source of truth).
+- `app/student/profile/page.tsx` — the student profile form.
+- `lib/student.ts` — profile save + `triggerSheetSync()` after a
+  confirmed save.
+- `supabase/functions/sheet-sync/index.ts` — the sync Edge Function
+  (service-account auth, server-side only).
+- `docs/migration-015/` — Migration 015 (53 additive columns on
+  `student_profiles`), verification and rollback scripts.
+- `docs/GOOGLE_SHEETS_SETUP.md` — the one-time Supabase + Google setup.
+- `docs/VERIFICATION_CHECKLIST.md` — what is verified and what still
+  needs a live check.
+
+**Status (owner-reported 2026-12-05):** Migration 015 applied; the
+`GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_JSON` Edge Function
+secrets are saved; the `sheet-sync` function is deployed (its endpoint
+was independently probed on 2026-12-05 and correctly rejects
+unauthenticated calls). Remaining: deploy this website package, then
+run the live checks in `docs/VERIFICATION_CHECKLIST.md`.
+
+**Deploy (Cloudflare Pages)** — the usual flow for this project:
+
+1. Push this project to GitHub (GitHub Desktop → Commit → Push).
+2. Cloudflare Pages builds automatically: build command
+   `npm run build`, output directory `out`, Node 22
+   (`.nvmrc` pins 22.22.2).
+3. No new website environment variables are needed — the existing
+   `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   configuration is unchanged, and no secret of any kind belongs in
+   the website or in this package.

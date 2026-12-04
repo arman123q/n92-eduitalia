@@ -431,6 +431,60 @@ export interface StudentProfile {
   english_proficiency: string | null;
   passport_number: string | null;
   notes_from_student: string | null;
+  /* Migration 015 — Google Form enrolment fields (Q2–Q49). */
+  preferred_level_of_study: string | null;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  mother_name: string | null;
+  father_name: string | null;
+  gender: string | null;
+  citizenship: string | null;
+  passport_issue_date: string | null;
+  passport_expiry_date: string | null;
+  passport_issued_by: string | null;
+  country_of_birth: string | null;
+  place_of_birth: string | null;
+  address_as_per_passport: string | null;
+  email_id: string | null;
+  emergency_contact: string | null;
+  edu1_level: string | null;
+  edu1_program_name: string | null;
+  edu1_institution: string | null;
+  edu1_qualification: string | null;
+  edu1_issue_date: string | null;
+  edu1_expected: string | null;
+  edu1_programme_length: string | null;
+  edu1_status: string | null;
+  edu1_medium: string | null;
+  edu1_gpa: string | null;
+  edu1_gpa_max: string | null;
+  edu2_level: string | null;
+  edu2_program_name: string | null;
+  edu2_institution: string | null;
+  edu2_qualification: string | null;
+  edu2_issue_date: string | null;
+  edu2_expected: string | null;
+  edu2_programme_length: string | null;
+  edu2_status: string | null;
+  edu2_medium: string | null;
+  edu2_gpa: string | null;
+  edu2_gpa_max: string | null;
+  native_language: string | null;
+  foreign_language: string | null;
+  english_proficiency_status: string | null;
+  language_proficiency_level: string | null;
+  total_period_studies: string | null;
+  applied_abroad_before: string | null;
+  consent_data_privacy: boolean;
+  consent_accuracy: boolean;
+  consent_parent_guardian: boolean;
+  consent_given_at: string | null;
+  form_submitted_at: string | null;
+  sheet_sync_status: "pending" | "synced" | "failed";
+  sheet_synced_at: string | null;
+  sheet_sync_error: string | null;
+  sheet_row_number: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -904,4 +958,41 @@ export async function studentUpdatePassword(newPassword: string): Promise<{ ok: 
     } catch {
         return { ok: false, error: "Network error while updating the password." };
     }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Google Sheets sync trigger                                         */
+/*                                                                     */
+/*  The profile row in Supabase is the source of truth and is saved    */
+/*  FIRST. This call then asks the `sheet-sync` Edge Function to       */
+/*  mirror the row into the owner's "N92 Edu-Italia – Student          */
+/*  Database" workbook. The function verifies the caller's JWT, so a   */
+/*  student can only ever sync their own row; the owner may pass a     */
+/*  target user_id (Admin → Retry sync). A failed call never loses     */
+/*  data: the profile keeps sheet_sync_status='pending'/'failed' in    */
+/*  the database and the owner can retry from the Admin Dashboard.     */
+/* ------------------------------------------------------------------ */
+export async function triggerSheetSync(
+  targetUserId?: string
+): Promise<{ ok: boolean; status?: string; error?: string }> {
+  const token = getStudentToken();
+  if (!token) return { ok: false, error: "Not signed in." };
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/sheet-sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(targetUserId ? { user_id: targetUserId } : {}),
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || `Sync service returned ${res.status}.` };
+    }
+    return { ok: true, status: data.status };
+  } catch {
+    return { ok: false, error: "Could not reach the sync service." };
+  }
 }

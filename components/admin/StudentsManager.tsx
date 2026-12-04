@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { adminSelect, adminInsert, adminUpdate, audit, getToken } from "@/lib/admin";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase";
 import {
-  profileCompletion,
+  triggerSheetSync,
   AVATAR_BUCKET,
   avatarPath,
   type AccountProfile,
@@ -32,6 +32,7 @@ import {
   type StudentPayment,
   type ShortlistItem,
 } from "@/lib/student";
+import { formCompletion, studentCode } from "@/lib/profileForm";
 import {
   filterStudentSources,
   downloadStudentsExcel,
@@ -274,12 +275,16 @@ export default function StudentsManager() {
                 <td className="px-4 py-3">{s.detail?.target_degree || "—"}</td>
                 <td className="px-4 py-3">
                   {(() => {
-                    const c = profileCompletion(s.detail);
+                    const c = formCompletion(s.detail, s.email);
+                    const sync = s.detail?.sheet_sync_status ?? "pending";
                     return (
                       <span title={c.complete ? "Profile complete" : `Missing: ${c.missing.join(", ")}`}>
                         <span className={`rounded-full px-2.5 py-0.5 text-[0.75rem] font-bold ${c.complete ? "bg-[#103f35] text-white" : "bg-[#c7a05a]/25 text-[#7a5c1e] border border-[#c7a05a]"}`}>{c.percent}%</span>
                         <span className="mt-1 block h-1.5 w-16 overflow-hidden rounded bg-[#103f35]/10">
                           <span className="block h-full bg-[#103f35]" style={{ width: `${c.percent}%` }} />
+                        </span>
+                        <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[0.68rem] font-bold ${sync === "synced" ? "bg-[#103f35]/10 text-[#103f35]" : sync === "failed" ? "bg-[#b3392e]/10 text-[#b3392e]" : "bg-[#202824]/8 text-[#202824]/55"}`}>
+                          Sheets: {sync === "synced" ? "Synced" : sync === "failed" ? "Sync failed" : "Not synced"}
                         </span>
                       </span>
                     );
@@ -535,7 +540,7 @@ function StudentDetail({ student, ownerId, onClose, onError, onNotice, onRefresh
         </div>
         {!profileLoaded && <p className="mt-3 text-[0.88rem] text-[#202824]/60" role="status">Loading profile…</p>}
         {profileLoaded && (() => {
-          const completion = profileCompletion(fullProfile);
+          const completion = formCompletion(fullProfile, student.email);
           const passport = fullProfile?.passport_number || null;
           const maskedPassport = passport ? `••••••${passport.length > 2 ? passport.slice(-2) : ""}` : null;
           return (
@@ -546,7 +551,7 @@ function StudentDetail({ student, ownerId, onClose, onError, onNotice, onRefresh
                   <span className="h-2 w-44 overflow-hidden rounded bg-[#103f35]/10">
                     <span className="block h-full bg-[#103f35]" style={{ width: `${completion.percent}%` }} />
                   </span>
-                  <span className="text-[0.82rem] text-[#202824]/60">{completion.filled} of {completion.total} fields provided</span>
+                  <span className="text-[0.82rem] text-[#202824]/60">{completion.filled} of {completion.total} form questions answered</span>
                   <span className="text-[0.82rem] text-[#202824]/60">· Photo: {avatarUploadedAt ? `uploaded ${fmtDate(avatarUploadedAt)}` : "not uploaded"}</span>
                 </div>
                 {completion.missing.length > 0 && (
@@ -623,6 +628,80 @@ function StudentDetail({ student, ownerId, onClose, onError, onNotice, onRefresh
                     <OvRow label="Student notes" value={fullProfile.notes_from_student} />
                     <OvRow label="Profile created" value={fmtDate(fullProfile.created_at)} />
                     <OvRow label="Last updated" value={fmtDate(fullProfile.updated_at)} />
+                  </OvSection>
+                  <OvSection title="I · Enrolment Form — Personal & Passport (Q1–Q20)">
+                    <OvRow label="Student ID" value={studentCode(fullProfile.user_id)} />
+                    <OvRow label="Preferred Level of Study (Q2)" value={fullProfile.preferred_level_of_study} />
+                    <OvRow label="First / Middle / Last name (Q3–Q5)" value={[fullProfile.first_name, fullProfile.middle_name, fullProfile.last_name].filter(Boolean).join(" ") || null} />
+                    <OvRow label="Mother name (Q6)" value={fullProfile.mother_name} />
+                    <OvRow label="Father name (Q7)" value={fullProfile.father_name} />
+                    <OvRow label="Gender (Q8)" value={fullProfile.gender} />
+                    <OvRow label="Citizenship (Q9)" value={fullProfile.citizenship} />
+                    <OvRow label="Passport issue date (Q11)" value={fullProfile.passport_issue_date ? fmtDate(fullProfile.passport_issue_date) : null} />
+                    <OvRow label="Passport expiry date (Q12)" value={fullProfile.passport_expiry_date ? fmtDate(fullProfile.passport_expiry_date) : null} />
+                    <OvRow label="Passport issued by (Q13)" value={fullProfile.passport_issued_by} />
+                    <OvRow label="Country of birth (Q15)" value={fullProfile.country_of_birth} />
+                    <OvRow label="Place of birth (Q16)" value={fullProfile.place_of_birth} />
+                    <OvRow label="Address as per passport (Q17)" value={fullProfile.address_as_per_passport} />
+                    <OvRow label="Email Id (Q19)" value={fullProfile.email_id} />
+                    <OvRow label="Emergency contact (Q20)" value={fullProfile.emergency_contact} />
+                  </OvSection>
+                  <OvSection title="J · Enrolment Form — Education 01 (Q21–Q31)">
+                    <OvRow label="Level Of Education 01" value={fullProfile.edu1_level} />
+                    <OvRow label="Program Name with Subject" value={fullProfile.edu1_program_name} />
+                    <OvRow label="School / Institution with Address" value={fullProfile.edu1_institution} />
+                    <OvRow label="Awarded Qualification" value={fullProfile.edu1_qualification} />
+                    <OvRow label="Issue Date" value={fullProfile.edu1_issue_date ? fmtDate(fullProfile.edu1_issue_date) : null} />
+                    <OvRow label="(Expected) Diploma/Intermediate/12th" value={fullProfile.edu1_expected} />
+                    <OvRow label="Nominal Length of Programme" value={fullProfile.edu1_programme_length} />
+                    <OvRow label="Status of Studies" value={fullProfile.edu1_status} />
+                    <OvRow label="Study Language (Medium)" value={fullProfile.edu1_medium} />
+                    <OvRow label="GPA / Average Grade" value={fullProfile.edu1_gpa} />
+                    <OvRow label="Maximum GPA Possible" value={fullProfile.edu1_gpa_max} />
+                  </OvSection>
+                  <OvSection title="K · Enrolment Form — Education 02 (Q32–Q42)">
+                    <OvRow label="Level Of Education 02" value={fullProfile.edu2_level} />
+                    <OvRow label="Program Name with Subject" value={fullProfile.edu2_program_name} />
+                    <OvRow label="School / College / University with Address" value={fullProfile.edu2_institution} />
+                    <OvRow label="Awarded Qualification" value={fullProfile.edu2_qualification} />
+                    <OvRow label="Issue Date" value={fullProfile.edu2_issue_date ? fmtDate(fullProfile.edu2_issue_date) : null} />
+                    <OvRow label="(Expected) Graduation" value={fullProfile.edu2_expected} />
+                    <OvRow label="Nominal Length of Programme" value={fullProfile.edu2_programme_length} />
+                    <OvRow label="Status of Studies" value={fullProfile.edu2_status} />
+                    <OvRow label="Study Language (Medium)" value={fullProfile.edu2_medium} />
+                    <OvRow label="GPA / Average Grade" value={fullProfile.edu2_gpa} />
+                    <OvRow label="Maximum GPA Possible" value={fullProfile.edu2_gpa_max} />
+                  </OvSection>
+                  <OvSection title="L · Enrolment Form — Languages, Consent & Sheets Sync (Q43–Q49)">
+                    <OvRow label="Native Language (Q43)" value={fullProfile.native_language} />
+                    <OvRow label="Foreign Language (Q44)" value={fullProfile.foreign_language} />
+                    <OvRow label="English Proficiency Status (Q45)" value={fullProfile.english_proficiency_status} />
+                    <OvRow label="Language Proficiency Level (Q46)" value={fullProfile.language_proficiency_level} />
+                    <OvRow label="Total Period of Studies/ Experience (Q47)" value={fullProfile.total_period_studies} />
+                    <OvRow label="Previously applied to study abroad? (Q48)" value={fullProfile.applied_abroad_before} />
+                    <OvRow label="Consent — Data Privacy (Q49)" value={fullProfile.consent_data_privacy ? "Yes" : "No"} />
+                    <OvRow label="Consent — Information accurate (Q49)" value={fullProfile.consent_accuracy ? "Yes" : "No"} />
+                    <OvRow label="Consent — Parent/Guardian (Q49)" value={fullProfile.consent_parent_guardian ? "Yes" : "No"} />
+                    <OvRow label="Consent given at" value={fmtDate(fullProfile.consent_given_at)} />
+                    <OvRow label="Form submitted at" value={fmtDate(fullProfile.form_submitted_at)} />
+                    <OvRow label="Google Sheets sync" value={fullProfile.sheet_sync_status ?? "pending"} />
+                    <OvRow label="Sheets last synced" value={fmtDate(fullProfile.sheet_synced_at)} />
+                    <OvRow label="Sheets row (All Students)" value={fullProfile.sheet_row_number ? String(fullProfile.sheet_row_number) : null} />
+                    {fullProfile.sheet_sync_error && <OvRow label="Last sync error" value={fullProfile.sheet_sync_error} />}
+                    <div className="py-2">
+                      <button type="button" className="btn-ghost !px-3 !py-1.5 text-[0.82rem]" disabled={busy}
+                        onClick={async () => {
+                          await act("Google Sheets sync completed", async () => {
+                            const r = await triggerSheetSync(student.id);
+                            return r.ok ? { ok: true } : { ok: false, error: r.error };
+                          });
+                          await refreshProfile();
+                          await onRefreshStudents();
+                        }}>
+                        Retry Google Sheets sync
+                      </button>
+                      <span className="ml-2 text-[0.78rem] text-[#202824]/55">Updates the existing sheet row for this student — never a duplicate.</span>
+                    </div>
                   </OvSection>
                 </div>
               )}
