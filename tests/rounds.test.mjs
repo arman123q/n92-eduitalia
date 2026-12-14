@@ -32,8 +32,18 @@ test("unverified deadline is NEVER shown open/closed", () => {
 });
 
 test("manual status overrides computation ONLY when the deadline is verified", () => {
-  assert.equal(computeRoundStatus({ ...base, manualStatus: "results-published" }, NOW), "results-published");
-  assert.equal(computeRoundStatus({ ...base, manualStatus: "awaiting-confirmation" }, NOW), "awaiting-confirmation");
+  // Manual override applies once the verified deadline has passed.
+  assert.equal(
+    computeRoundStatus({ ...base, deadlineAt: "2026-10-15T00:00:00Z", manualStatus: "results-published" }, NOW),
+    "results-published"
+  );
+  assert.equal(
+    computeRoundStatus({ ...base, deadlineAt: "2026-10-15T00:00:00Z", manualStatus: "awaiting-confirmation" }, NOW),
+    "awaiting-confirmation"
+  );
+  // A manual label contradicting a still-future verified deadline is
+  // stale data (Padova, Dec 2026): the date-based status wins.
+  assert.equal(computeRoundStatus({ ...base, manualStatus: "results-published" }, NOW), "open");
   // Owner's rule: an unverified deadline displays NOT VERIFIED regardless
   // of the manual status — a manual label never presents it as confirmed.
   assert.equal(computeRoundStatus({ ...base, manualStatus: "results-published", deadlineVerified: false }, NOW), "not-verified");

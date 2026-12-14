@@ -26,7 +26,17 @@ export default function LeadsCRM() {
     setLoading(true);
     if (live) {
       const data = await adminSelect<Record<string, unknown>>("leads", "select=*&order=created_at.desc");
-      if (data) setLeads(data.map((r) => fromDb<Lead>(r)));
+      if (data) {
+        setLeads(data.map((r) => fromDb<Lead>(r)));
+        setMsg(null);
+      } else {
+        // Never show a silently empty list: a failed load must be visible,
+        // otherwise real leads look like "no leads".
+        setMsg({
+          ok: false,
+          text: "Leads could not be loaded from the database. Please log in again (your session may have expired) and refresh this page. New enquiries are still being saved.",
+        });
+      }
     } else {
       setLeads(
         (readDemoLeads() as Record<string, unknown>[]).map((r, i) => ({

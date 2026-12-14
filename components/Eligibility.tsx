@@ -11,7 +11,7 @@ import {
   ENGLISH_STATUSES,
   BUDGET_BANDS,
 } from "@/lib/eligibility";
-import { submitLead } from "@/lib/leads";
+import { submitLead, isBackendConfigured } from "@/lib/leads";
 import type { LucideIcon } from "lucide-react";
 import { Zap, GraduationCap, TriangleAlert, Compass, Award, FolderCheck, CircleCheck, ArrowLeft } from "lucide-react";
 
@@ -158,7 +158,14 @@ export default function Eligibility() {
     if (Object.keys(e).length > 0) return;
     setSubmitting(true);
     const summary = `${(TARGET_DEGREES as Record<string, { label: string }>)[data.degree]?.label || data.degree} | ${data.studyField || data.field} | intake ${data.intake} | budget ${data.budget} | funding ${data.funding}`;
-    const res = await submitLead({ ...lead, summary });
+    const res = await submitLead({
+      ...lead,
+      summary,
+      intake: data.intake,
+      degreeLevel: data.degree,
+      subjectInterest: data.studyField || data.field,
+      budgetRange: data.budget,
+    });
     setSubmitting(false);
     setLeadStatus(res);
   }
@@ -381,11 +388,13 @@ export default function Eligibility() {
               Want N92 Edu-Italia to review this plan with you? Leave one way to reach you. Browsing and this
               assessment never require your contact details.
             </p>
-            <div className="mt-3 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-[0.82rem] text-amber-900" role="note">
-              <strong>Demo mode:</strong> in this build stage the enquiry database is not connected, so submissions
-              are stored only in your own browser and are <strong>not sent</strong> to N92 Edu-Italia. For an
-              immediate response, message us on WhatsApp.
-            </div>
+            {!isBackendConfigured() && (
+              <div className="mt-3 rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-[0.82rem] text-amber-900" role="note">
+                <strong>Demo mode:</strong> in this build stage the enquiry database is not connected, so submissions
+                are stored only in your own browser and are <strong>not sent</strong> to N92 Edu-Italia. For an
+                immediate response, message us on WhatsApp.
+              </div>
+            )}
             {leadStatus ? (
               <div className={`mt-4 rounded-lg px-4 py-3 text-[0.9rem] ${leadStatus.ok ? "bg-[#103f35]/8 border border-[#103f35]/25" : "bg-red-50 border border-red-300"}`} role="status">
                 {leadStatus.message}

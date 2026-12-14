@@ -176,3 +176,33 @@ run the live checks in `docs/VERIFICATION_CHECKLIST.md`.
    `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    configuration is unchanged, and no secret of any kind belongs in
    the website or in this package.
+
+**Deploy the `sheet-sync` Edge Function (ONCE — replaces the demo):**
+
+The Supabase Dashboard creates every new function with demo code
+(`Hello ${name}!`). That demo does NOT sync anything — the real code
+is `supabase/functions/sheet-sync/index.ts` in this package, and it
+must replace the demo completely.
+
+Dashboard route (2 minutes):
+
+1. Supabase project → **Edge Functions** → open **`sheet-sync`**.
+2. In the code editor: click inside the code, **Select All**
+   (Ctrl/Cmd+A) → **Delete**. The editor must be completely empty —
+   no demo line may survive.
+3. Open `supabase/functions/sheet-sync/index.ts` from this package,
+   copy its FULL contents, paste into the empty editor.
+4. Click **Deploy**. Open the function again and confirm the first
+   lines are the `sheet-sync — Supabase Edge Function` comment,
+   not the demo.
+
+CLI route (alternative, from this project's root folder):
+
+```bash
+supabase link --project-ref ymcvjghgyfipgwnsgfbj
+supabase functions deploy sheet-sync --project-ref ymcvjghgyfipgwnsgfbj
+```
+
+The two secrets (`GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`)
+stay exactly as they are — deploying the code does not touch them,
+and no secret ever goes into the website or this package.

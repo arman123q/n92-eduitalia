@@ -220,7 +220,11 @@ async function writeStatus(userId: string, patch: Record<string, unknown>): Prom
     method: "PATCH",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify(patch),
-  }).catch(() => { /* status write is best-effort; sync result still returned */ });
+  }).catch((e) => {
+    // Best-effort only — but never silent: if the status write itself
+    // fails, the Edge Function logs are the only place it can surface.
+    console.error(`[sheet-sync] Could not write sync status back to Supabase: ${e instanceof Error ? e.message : String(e)}`);
+  });
 }
 
 /* ---------------- Google service-account auth ----------------------- */
@@ -235,7 +239,14 @@ function b64url(data: ArrayBuffer | string): string {
 
 async function googleToken(): Promise<string> {
   if (cachedToken && cachedToken.exp > Date.now() + 60_000) return cachedToken.token;
-  const sa = JSON.parse(SA_JSON);
+  let sa: any;
+  try {
+    sa = JSON.parse(SA_JSON);
+  } catch {
+    // Never log the secret itself — only that it failed to parse.
+    console.error("[sheet-sync] Google auth failed: the GOOGLE_SERVICE_ACCOUNT_JSON secret is not valid JSON.");
+    throw new Error("Google auth failed: the service-account secret is not valid JSON.");
+  }
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(JSON.stringify({
@@ -258,7 +269,14 @@ async function googleToken(): Promise<string> {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
   });
-  if (!res.ok) throw new Error(`Google token ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    const errText = await res.text();
+    // Status + Google's error body are safe to log (no token material
+    // is ever present in an error response). The signed JWT assertion
+    // and any returned access token are NEVER logged.
+    console.error(`[sheet-sync] Google OAuth token request failed: HTTP ${res.status} — ${errText.slice(0, 300)}`);
+    throw new Error(`Google token ${res.status}: ${errText}`);
+  }
   const data = await res.json();
   cachedToken = { token: data.access_token, exp: Date.now() + (data.expires_in ?? 3600) * 1000 };
   return cachedToken.token;
@@ -275,6 +293,10 @@ async function sheets(path: string, init: RequestInit = {}): Promise<any> {
     });
     if (res.ok) return res.json().catch(() => ({}));
     const text = await res.text();
+    // Log the failing call (method + range path only — request BODIES
+    // contain student data and are never logged) with Google's status
+    // and error body, once per attempt, before any retry.
+    console.error(`[sheet-sync] Sheets API ${init.method ?? "GET"} ${path.split("?")[0]} failed (attempt ${attempt + 1}/3): HTTP ${res.status} — ${text.slice(0, 300)}`);
     lastErr = new Error(`Sheets ${res.status}: ${text.slice(0, 300)}`);
     if (res.status !== 429 && res.status < 500) break;
     await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
@@ -349,7 +371,7 @@ async function upsertTab(tab: typeof TABS[number], p: any, email: string | null)
 }
 
 /* ---------------- Main handler -------------------------------------- */
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "POST only" }, 405);
   if (!SHEET_ID || !SA_JSON) {
@@ -400,8 +422,28 @@ Deno.serve(async (req: Request) => {
     });
     return json({ ok: true, status: "synced", row: allStudentsRow });
   } catch (e) {
-    const msg = (e instanceof Error ? e.message : String(e)).slice(0, 500);
+    const err = e instanceof Error ? e : new Error(String(e));
+    // The 502 response alone tells the Dashboard nothing — the full
+    // message + stack go to the Edge Function logs. Only the error
+    // text is logged: no credentials, tokens or profile data.
+    console.error(`[sheet-sync] Sync failed: ${err.message}`);
+    if (err.stack) console.error(err.stack);
+    const msg = err.message.slice(0, 500);
     await writeStatus(targetId, { sheet_sync_status: "failed", sheet_sync_error: msg });
     return json({ ok: false, status: "failed", error: msg }, 502);
+  }
+}
+
+Deno.serve(async (req: Request) => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    // Last-resort guard: failures BEFORE the sync try/catch (session
+    // verification, profile load) must also reach the logs instead of
+    // surfacing as an unexplained platform 500.
+    const err = e instanceof Error ? e : new Error(String(e));
+    console.error(`[sheet-sync] Unhandled error: ${err.message}`);
+    if (err.stack) console.error(err.stack);
+    return json({ ok: false, error: "Internal error in sheet-sync." }, 500);
   }
 });

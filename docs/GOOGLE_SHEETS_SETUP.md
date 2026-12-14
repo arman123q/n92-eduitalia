@@ -15,13 +15,17 @@ creates a duplicate.
 You only need to do the steps below ONCE. Nothing here is shared in
 chat — never send the JSON key file or any password to anyone.
 
-> **Status update (2026-12-05):** the owner reports Steps 1 and 4 are
-> already complete — Migration 015 is applied, both secrets are saved
-> and the `sheet-sync` function is deployed (its endpoint was probed
-> on 2026-12-05 and correctly rejects unauthenticated calls). Do NOT
-> repeat those steps. The steps are kept below for reference only;
-> what remains is deploying the website package and the live checks
-> in `docs/VERIFICATION_CHECKLIST.md`.
+> **Status update (2026-12-05, corrected):** the owner reports
+> Migration 015 is applied and both secrets are saved. The
+> `sheet-sync` function EXISTS in the Dashboard but was found to
+> still contain Supabase's default demo code (`Hello ${name}!`) —
+> a function created in the Dashboard starts with that demo, and
+> deploying it does not sync anything. **The one remaining step is
+> Step 4's code replacement: paste the real
+> `supabase/functions/sheet-sync/index.ts` over the demo and deploy
+> again.** Do NOT re-run Migration 015 and do NOT change the
+> secrets. After the code replacement, run the live checks in
+> `docs/VERIFICATION_CHECKLIST.md`.
 
 ---
 
@@ -76,10 +80,14 @@ You only need to share it with the sync function's service account:
    - Name: `GOOGLE_SHEET_ID` — Value: the spreadsheet ID from Step 3
    - Name: `GOOGLE_SERVICE_ACCOUNT_JSON` — Value: paste the ENTIRE
      contents of the JSON key file from Step 2 (the whole `{ ... }`)
-2. Still in **Edge Functions** → **Create a new function** → name it
-   exactly **`sheet-sync`** → replace the editor contents with the
-   full code from `supabase/functions/sheet-sync/index.ts` in this
-   project package → **Deploy**.
+2. Still in **Edge Functions** → open the **`sheet-sync`** function
+   → click inside the code editor → **Select All → Delete** (the
+   Dashboard's starter code is a demo, `Hello ${name}!` — it must
+   be COMPLETELY removed) → paste the FULL contents of
+   `supabase/functions/sheet-sync/index.ts` from this project
+   package → **Deploy**. Re-open the function and confirm the code
+   now starts with the `sheet-sync — Supabase Edge Function`
+   comment, not the demo.
 
 (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided to the
 function automatically by Supabase — you do not add those.)
