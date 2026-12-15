@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getUniversities, getCourses, universityBySlug } from "@/lib/data";
 import type { University, Course } from "@/lib/types";
-import { VerifyBadge, SourceLine, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
+import { VerifyBadge, SourceLine, SUBJECT_LABELS, LEVEL_LABELS, publicTuitionNote } from "@/components/ui";
 import { detailHref } from "@/lib/links";
 import { MapPin, ArrowUpRight, ArrowLeft } from "lucide-react";
 
@@ -49,7 +49,7 @@ export default function UniversityDetail({ slug }: { slug: string | null }) {
         </section>
         <section className="card p-6">
           <h2 className="font-display text-lg font-bold text-[#103f35]">Fees & admission</h2>
-          <p className="mt-3 text-[0.93rem] leading-relaxed">{uni.tuitionNote}</p>
+          <p className="mt-3 text-[0.93rem] leading-relaxed">{publicTuitionNote(uni.tuitionNote)}</p>
           <p className="mt-2 text-[0.93rem] leading-relaxed">{uni.admissionNote}</p>
         </section>
       </div>

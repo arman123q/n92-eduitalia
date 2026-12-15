@@ -1,3 +1,9 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://n92-eduitalia.pages.dev/" },
+};
+
 import Eligibility from "@/components/Eligibility";
 import Featured from "@/components/Featured";
 import Ticker from "@/components/Ticker";

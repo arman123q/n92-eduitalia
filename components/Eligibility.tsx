@@ -309,7 +309,6 @@ export default function Eligibility() {
               <Field label="Preferred intake" id="f-intake" error={errors.intake}>
                 <Select id="f-intake" value={data.intake} onChange={set("intake")} error={errors.intake}>
                   <option value="">Select intake year</option>
-                  <option value="2026">2026</option>
                   <option value="2027">2027</option>
                   <option value="2028">2028</option>
                 </Select>

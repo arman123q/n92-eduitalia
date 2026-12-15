@@ -16,7 +16,9 @@ export function VerifyBadge({ status }: { status: VerificationStatus }) {
     return <span className="rounded-full bg-[#103f35] px-2.5 py-0.5 text-[0.7rem] font-bold text-white">✓ Verified source</span>;
   if (status === "expired")
     return <span className="rounded-full bg-[#b3392e] px-2.5 py-0.5 text-[0.7rem] font-bold text-white">Expired — under review</span>;
-  return <span className="rounded-full bg-[#c7a05a]/25 border border-[#c7a05a] px-2.5 py-0.5 text-[0.7rem] font-bold text-[#7a5c1e]">Needs review — verify officially</span>;
+  // Internal review state is not shown to students (14 Dec 2026);
+  // admin badges are separate and unchanged.
+  return null;
 }
 
 export function SourceLine({ sourceUrl, lastVerified }: { sourceUrl: string; lastVerified: string }) {
@@ -32,15 +34,17 @@ export function SourceLine({ sourceUrl, lastVerified }: { sourceUrl: string; las
 }
 
 export function DataNotice({ source }: { source: DataSource }) {
-  if (source === "database") return null;
-  return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6">
-      <p className="mt-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-[0.85rem] text-amber-900" role="note">
-        <strong>Starter dataset:</strong> the live database is not connected yet, so this page shows the built-in
-        starter records. Every record links to its official source — please verify details there.
-      </p>
-    </div>
-  );
+  // Internal dataset state is not shown to students (14 Dec 2026).
+  void source;
+  return null;
+}
+
+/** Public wording for a tuition note: internal "not verified" labels
+ * are replaced with a pointer to the official fees page. */
+export function publicTuitionNote(note: string): string {
+  if (!note || /^not verified/i.test(note.trim()))
+    return "See the university's official fees page for current tuition.";
+  return note;
 }
 
 export const SUBJECT_LABELS: Record<string, string> = {

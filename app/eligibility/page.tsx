@@ -5,6 +5,7 @@ export const metadata = {
   title: "Eligibility Assessment — Study in Italy | N92 Edu-Italia",
   description:
     "Free preliminary eligibility assessment for Indian students planning to study in Italy. Results first — contact details only if you ask for a personalised review.",
+  alternates: { canonical: "https://n92-eduitalia.pages.dev/eligibility/" },
 };
 
 export default function EligibilityPage() {

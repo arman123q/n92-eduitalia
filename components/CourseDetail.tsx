@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getCourses, getUniversities, courseBySlug } from "@/lib/data";
 import type { Course, University } from "@/lib/types";
-import { VerifyBadge, SourceLine, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
+import { VerifyBadge, SourceLine, SUBJECT_LABELS, LEVEL_LABELS, publicTuitionNote } from "@/components/ui";
 import { detailHref } from "@/lib/links";
 import { ArrowUpRight, ArrowLeft } from "lucide-react";
 
@@ -37,7 +37,7 @@ export default function CourseDetail({ slug }: { slug: string | null }) {
     ["Teaching language", course.language === "english" ? "English" : course.language === "italian" ? "Italian" : "English & Italian"],
     ["Duration", course.durationYears ? `${course.durationYears} years` : "Not verified — check official page"],
     ["Credits", course.credits ? `${course.credits} ECTS` : "Not verified"],
-    ["Tuition", course.tuitionNote],
+    ["Tuition", publicTuitionNote(course.tuitionNote)],
     ["Application deadline", course.deadlineNote],
     ["Academic year", course.academicYear],
   ];

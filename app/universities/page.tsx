@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getUniversities, getCourses, type DataSource } from "@/lib/data";
 import type { University, Course } from "@/lib/types";
-import { PageHeader, VerifyBadge, DataNotice, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
+import { PageHeader, VerifyBadge, DataNotice, publicTuitionNote, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
 import { detailHref } from "@/lib/links";
 import { MapPin, ArrowUpRight } from "lucide-react";
 
@@ -69,7 +69,7 @@ export default function UniversitiesPage() {
       <PageHeader
         kicker="Directory"
         title="Universities in Italy"
-        intro="Real Italian universities with links to their official websites. Programme details, fees and deadlines are always confirmed on the official pages — records marked “Needs review” are starter records awaiting a fresh official check."
+        intro="Real Italian universities with links to their official websites. Programme details, fees and deadlines are always confirmed on the official pages before you apply."
       />
       <DataNotice source={source} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -130,7 +130,7 @@ export default function UniversitiesPage() {
                       ["Degree levels", (u: University) => u.degreeLevels.map((l) => LEVEL_LABELS[l]).join(" · ")],
                       ["Subject areas", (u: University) => u.subjects.map((s) => SUBJECT_LABELS[s] || s).join(" · ")],
                       ["Languages", (u: University) => u.languages.join(" · ")],
-                      ["Tuition", (u: University) => u.tuitionNote],
+                      ["Tuition", (u: University) => publicTuitionNote(u.tuitionNote)],
                       ["Applications", (u: University) => u.applicationStatus],
                       ["Listed courses here", (u: University) => String(courseCount.get(u.id) || 0)],
                     ] as [string, (u: University) => string][]).map(([label, get]) => (
@@ -158,7 +158,7 @@ export default function UniversitiesPage() {
                   </p>
                   <p className="mt-3 text-[0.85rem] text-[#202824]/65">
                     Levels: {u.degreeLevels.map((l) => LEVEL_LABELS[l]).join(" · ")}
-                    {courseCount.get(u.id) ? ` · ${courseCount.get(u.id)} listed courses` : ""}
+                    {courseCount.get(u.id) ? ` · ${courseCount.get(u.id)} listed course${courseCount.get(u.id) === 1 ? "" : "s"}` : ""}
                   </p>
                   <div className="mt-auto pt-5 flex gap-2">
                     <a className="btn-primary flex-1 !py-2.5 text-sm" href={detailHref("universities", u.slug)}>View details</a>

@@ -207,8 +207,10 @@ body {
 
   /* Admission ticker */
   .ticker-viewport { mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-  .ticker-track { animation: ticker-scroll 45s linear infinite; }
-  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+  /* Fallback duration only — Ticker.tsx sets animation-duration from the
+     measured content width (~50px/s) so speed stays readable. */
+  .ticker-track { animation: ticker-scroll 240s linear infinite; }
+  .ticker:hover .ticker-track, .ticker:focus-within .ticker-track, .ticker:active .ticker-track { animation-play-state: paused; }
   @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) {
     .ticker-track { animation: none; flex-wrap: wrap; width: auto; }

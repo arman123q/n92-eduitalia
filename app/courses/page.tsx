@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getUniversities, getCourses, type DataSource } from "@/lib/data";
 import type { University, Course } from "@/lib/types";
-import { PageHeader, VerifyBadge, DataNotice, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
+import { PageHeader, VerifyBadge, DataNotice, publicTuitionNote, SUBJECT_LABELS, LEVEL_LABELS } from "@/components/ui";
 import { detailHref } from "@/lib/links";
 import { Heart } from "lucide-react";
 
@@ -128,7 +128,7 @@ export default function CoursesPage() {
                 <p className="mt-2 text-[0.85rem] text-[#202824]/65">
                   {LEVEL_LABELS[c.level]} · {c.language === "english" ? "English-taught" : c.language === "italian" ? "Italian-taught" : "English & Italian"} · {c.durationYears ? `${c.durationYears} years` : "Duration: check official page"} · {c.credits ? `${c.credits} ECTS` : ""}
                 </p>
-                <p className="mt-2 text-[0.85rem] text-[#202824]/65">Fees: {c.tuitionNote}</p>
+                <p className="mt-2 text-[0.85rem] text-[#202824]/65">Fees: {publicTuitionNote(c.tuitionNote)}</p>
                 <div className="mt-auto pt-5 flex flex-wrap gap-2">
                   <a className="btn-primary flex-1 !py-2.5 text-sm" href={detailHref("courses", c.slug)}>Details</a>
                   <button type="button" className="btn-ghost !py-2.5 text-sm" onClick={() => toggleShort(c.id)} aria-pressed={shortlist.includes(c.id)}>
@@ -161,7 +161,7 @@ export default function CoursesPage() {
                     ["Language", (c: Course) => c.language],
                     ["Duration", (c: Course) => (c.durationYears ? `${c.durationYears} years` : "Not verified")],
                     ["Credits", (c: Course) => (c.credits ? `${c.credits} ECTS` : "Not verified")],
-                    ["Fees", (c: Course) => c.tuitionNote],
+                    ["Fees", (c: Course) => publicTuitionNote(c.tuitionNote)],
                     ["Deadline", (c: Course) => c.deadlineNote],
                     ["Requirements", (c: Course) => c.requirements],
                   ] as [string, (c: Course) => string][]).map(([label, fn]) => (

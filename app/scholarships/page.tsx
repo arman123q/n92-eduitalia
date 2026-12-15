@@ -82,7 +82,7 @@ export default function ScholarshipsPage() {
                 <p className="mt-1.5 text-sm font-medium text-[#202824]/70">{s.provider}</p>
                 <p className="mt-2"><span className="rounded-full bg-[#103f35]/6 px-2.5 py-1 text-[0.72rem] font-semibold text-[#103f35]">{KIND_LABELS[s.kind]}</span></p>
                 <p className="mt-3 text-[0.9rem] leading-relaxed text-[#202824]/75 line-clamp-3">{s.benefits}</p>
-                <p className="mt-2 text-[0.83rem] text-[#202824]/60">Closing: {s.closesNote}</p>
+                <p className="mt-2 text-[0.83rem] text-[#202824]/60">{`Closing: ${s.closesNote}`}</p>
                 <div className="mt-auto pt-5 flex gap-2">
                   <a className="btn-primary flex-1 !py-2.5 text-sm" href={detailHref("scholarships", s.slug)}>Details & how to apply</a>
                   <a className="btn-ghost !py-2.5 text-sm" href={s.officialUrl} target="_blank" rel="noopener noreferrer">Official <ArrowUpRight size={14} className="inline -mt-0.5" aria-hidden="true" /></a>

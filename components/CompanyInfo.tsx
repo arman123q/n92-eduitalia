@@ -24,8 +24,9 @@ export function CompanyLocation() {
             <p className="mt-2.5 leading-relaxed text-[#202824]/80">{c.address}</p>
           ) : (
             <p className="mt-2.5 leading-relaxed text-[#202824]/65">
-              Our office address will be published here shortly. You can reach us right away on WhatsApp,
-              by phone or through the enquiry form.
+              The fastest way to reach us is WhatsApp — message us for a free eligibility check, or
+              follow <a className="font-semibold text-[#103f35] underline decoration-[#c7a05a] decoration-2 underline-offset-4" href="https://www.instagram.com/n92eduitalia/" target="_blank" rel="noopener noreferrer">@n92eduitalia</a> on
+              Instagram for daily Italy admission updates.
             </p>
           )}
           <ul className="mt-5 space-y-3 text-[0.95rem]">
@@ -71,11 +72,6 @@ export function CompanyLocation() {
               </a>
             )}
           </div>
-          {!hasDetails && (
-            <p className="mt-4 text-[0.83rem] text-[#202824]/55">
-              Full location details are being verified against our Google Business listing and will appear here.
-            </p>
-          )}
         </div>
         <div className="panel overflow-hidden">
           {c.embedUrl ? (

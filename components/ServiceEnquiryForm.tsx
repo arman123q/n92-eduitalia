@@ -86,7 +86,6 @@ export default function ServiceEnquiryForm({
           <div>
             <label className="field-label" htmlFor={`sf-intake-${service}`}>Intended intake</label>
             <select id={`sf-intake-${service}`} className="field-input" value={form.intake} onChange={set("intake")}>
-              <option value="2026">2026</option>
               <option value="2027">2027</option>
               <option value="2028">2028</option>
               <option value="not-sure">Not sure yet</option>

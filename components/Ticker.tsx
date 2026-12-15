@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getAdmissionRounds, getNotices } from "@/lib/data";
 import type { AdmissionRound, Notice } from "@/lib/types";
@@ -100,8 +100,28 @@ function noticeItem(n: Notice): Item | null {
  * published only), so admin publish/unpublish changes appear without a
  * rebuild. No sample notices are ever shown: empty = honest empty state.
  */
+/** Comfortable reading speed for the ticker, px per second. */
+const TICKER_PX_PER_SEC = 50;
+
 export default function Ticker() {
   const [items, setItems] = useState<Item[] | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  // Duration from actual content width so speed stays readable no matter
+  // how many notices/rounds are published (a fixed duration gets faster
+  // with every item added). Track holds the list twice; one loop = half.
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !items?.length) return;
+    const setDuration = () => {
+      const half = track.scrollWidth / 2;
+      if (half > 0) track.style.animationDuration = `${Math.max(20, half / TICKER_PX_PER_SEC)}s`;
+    };
+    setDuration();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(setDuration) : null;
+    ro?.observe(track);
+    return () => ro?.disconnect();
+  }, [items]);
 
   useEffect(() => {
     let live = true;
@@ -139,7 +159,7 @@ export default function Ticker() {
   return (
     <div className={`ticker ${hasUrgent ? "bg-red-700" : "bg-[#103f35]"} text-white`} role="region" aria-label="Admission notices">
       <div className="ticker-viewport mx-auto max-w-7xl overflow-hidden px-0">
-        <div className="ticker-track flex w-max items-center">
+        <div ref={trackRef} className="ticker-track flex w-max items-center">
           {doubled.map((item, i) => (
             <span key={`${item.key}-${i}`} className="flex items-center gap-2.5 whitespace-nowrap px-5 py-2 text-[0.85rem]" aria-hidden={i >= items.length}>
               <span className={`rounded px-1.5 py-0.5 text-[0.68rem] font-extrabold tracking-wide ${item.badgeClass}`}>{item.badge}</span>
