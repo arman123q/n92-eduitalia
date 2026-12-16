@@ -165,15 +165,15 @@ export default function CookieConsent() {
       <div
         role="dialog"
         aria-label="Cookie consent"
-        className="relative mx-auto max-w-3xl rounded-2xl border border-[#103f35]/15 bg-[#faf9f5] p-5 text-[#202824] shadow-2xl sm:p-6"
+        className="relative mx-auto max-w-3xl rounded-2xl border border-[#103f35]/15 bg-[#faf9f5] p-4 text-[#202824] shadow-2xl sm:p-6"
       >
         <div className="flex items-start gap-3">
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#103f35]/10 text-[#103f35]">
             <Cookie size={18} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-[#103f35]">Cookies on N92 Edu-Italia</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#202824]/75">
+            <h2 className="font-display text-base font-bold sm:text-lg text-[#103f35]">Cookies on N92 Edu-Italia</h2>
+            <p className="mt-1 text-xs leading-relaxed sm:text-sm text-[#202824]/75">
               We use cookies to run this website, measure visits with Google Analytics and, if you allow
               it, support Google AdSense advertising. Analytics and advertising cookies stay{" "}
               <strong>off</strong> until you choose. Read our{" "}
@@ -235,7 +235,7 @@ export default function CookieConsent() {
             </div>
           </div>
         ) : (
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="mt-3 flex flex-row flex-wrap items-center gap-2 sm:mt-4">
             <button type="button" className="btn-primary flex-1" onClick={() => choose({ analytics: true, advertising: true })}>
               Accept All
             </button>

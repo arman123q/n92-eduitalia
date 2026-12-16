@@ -44,7 +44,10 @@ export function DataNotice({ source }: { source: DataSource }) {
 export function publicTuitionNote(note: string): string {
   if (!note || /^not verified/i.test(note.trim()))
     return "See the university's official fees page for current tuition.";
-  return note;
+  return note
+    .replace(/[^.]*\bnot verified\b[^.]*\.?/gi, "See the university's official fees page for current tuition.")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export const SUBJECT_LABELS: Record<string, string> = {

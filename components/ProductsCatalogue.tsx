@@ -6,7 +6,7 @@ import { formatPrice, marketplaceLabel, offerHasVerifiedPrice, type EssentialPro
 // @ts-ignore - plain JS module
 import { isSafeImageUrl } from "@/lib/sanitize.js";
 // @ts-ignore - plain JS module
-import { directOfferUrl, sensitiveCategoryKind, SENSITIVE_NOTICES } from "@/lib/product-url.js";
+import { directOfferUrl, sensitiveCategoryKind, SENSITIVE_NOTICES, isInformationOnly } from "@/lib/product-url.js";
 
 /**
  * Products catalogue (client side): SEARCH (name, category,
@@ -72,7 +72,7 @@ export default function ProductsCatalogue({ products }: { products: EssentialPro
         {q && <> matching “{query.trim()}”</>}
       </p>
 
-      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
         {visible.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
@@ -108,9 +108,9 @@ function ProductCard({ product: p }: { product: EssentialProduct }) {
       <div className="relative">
         {mainSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={mainSrc} alt={p.name} className="h-52 w-full object-cover" loading="lazy" />
+          <img src={mainSrc} alt={p.name} className="h-32 w-full bg-white object-contain sm:h-52 sm:object-cover" loading="lazy" />
         ) : (
-          <span className="flex h-52 w-full flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-[#f1ead9] to-[#e7ddc6] text-[#8a7a55]" role="img" aria-label="Product image coming soon">
+          <span className="flex h-32 w-full sm:h-52 flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-[#f1ead9] to-[#e7ddc6] text-[#8a7a55]" role="img" aria-label="Product image coming soon">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/70 ring-1 ring-[#C7A05A]/40">
               <ImageOff size={24} aria-hidden="true" />
             </span>
@@ -118,10 +118,10 @@ function ProductCard({ product: p }: { product: EssentialProduct }) {
           </span>
         )}
         {p.category && (
-          <span className="absolute left-4 top-4 rounded-full bg-[#C7A05A] px-3 py-1 text-xs font-semibold text-[#103F35]">{p.category}</span>
+          <span className="absolute left-2 top-2 rounded-full bg-[#C7A05A] px-2 py-0.5 text-[0.65rem] sm:left-4 sm:top-4 sm:px-3 sm:py-1 sm:text-xs font-semibold text-[#103F35]">{p.category}</span>
         )}
-        {sensitive && (
-          <span className="absolute right-4 top-4 rounded-full bg-[#103F35] px-3 py-1 text-xs font-bold text-white">Information</span>
+        {isInformationOnly(p.category) && (
+          <span className="absolute right-2 top-2 rounded-full bg-[#103F35] px-2 py-0.5 text-[0.65rem] sm:right-4 sm:top-4 sm:px-3 sm:py-1 sm:text-xs font-bold text-white">Information</span>
         )}
       </div>
 
@@ -136,12 +136,12 @@ function ProductCard({ product: p }: { product: EssentialProduct }) {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col p-5">
-        <h2 className="font-display text-[1.25rem] font-bold leading-snug text-[#103f35]">{p.name}</h2>
-        {p.description && <p className="mt-2 text-[0.92rem] leading-relaxed text-[#202824]/70">{p.description}</p>}
+      <div className="flex flex-1 flex-col p-3 sm:p-5">
+        <h2 className="font-display text-[0.95rem] font-bold leading-snug sm:text-[1.25rem] text-[#103f35]">{p.name}</h2>
+        {p.description && <p className="mt-1.5 line-clamp-3 text-[0.78rem] leading-relaxed sm:mt-2 sm:line-clamp-none sm:text-[0.92rem] text-[#202824]/70">{p.description}</p>}
 
         {sensitive && (
-          <p className="mt-3 flex gap-2 rounded-xl bg-[#C7A05A]/14 px-3.5 py-3 text-[0.83rem] leading-relaxed text-[#5c4a1f]">
+          <p className="mt-2 flex gap-1.5 rounded-xl bg-[#C7A05A]/14 px-2.5 py-2 text-[0.72rem] sm:mt-3 sm:gap-2 sm:px-3.5 sm:py-3 sm:text-[0.83rem] leading-relaxed text-[#5c4a1f]">
             <Info size={16} aria-hidden="true" className="mt-0.5 flex-none text-[#8a6d35]" />
             <span>{SENSITIVE_NOTICES[sensitive as keyof typeof SENSITIVE_NOTICES]}</span>
           </p>
@@ -158,13 +158,13 @@ function ProductCard({ product: p }: { product: EssentialProduct }) {
           </dl>
         )}
 
-        {!sensitive && p.offers.length > 0 && (
-          <ul className="mt-4 space-y-2.5 border-t border-[#103f35]/10 pt-4">
+        {!isInformationOnly(p.category) && p.offers.length > 0 && (
+          <ul className="mt-3 space-y-2 border-t border-[#103f35]/10 pt-3 sm:mt-4 sm:space-y-2.5 sm:pt-4">
             {p.offers.map((o, i) => {
               const url = directOfferUrl(o);
               const verified = offerHasVerifiedPrice(o);
               return (
-                <li key={i} className="flex items-center justify-between gap-3">
+                <li key={i} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                   <div className="min-w-0">
                     <p className="text-[0.9rem] font-semibold text-[#202824]">{marketplaceLabel(o)}</p>
                     <p className="text-[0.8rem] text-[#202824]/55">
@@ -184,7 +184,7 @@ function ProductCard({ product: p }: { product: EssentialProduct }) {
                         href={url}
                         target="_blank"
                         rel="sponsored noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full bg-[#103f35] px-3.5 py-1.5 text-[0.8rem] font-semibold text-white hover:bg-[#0b2e27]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#103f35] px-3 py-1.5 text-[0.75rem] sm:px-3.5 sm:text-[0.8rem] font-semibold text-white hover:bg-[#0b2e27]"
                       >
                         View Product <ExternalLink size={13} aria-hidden="true" />
                       </a>
