@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Adsterra Native Banner (Shad's publisher account, added
@@ -21,7 +22,10 @@ function advertisingAllowed(): boolean {
   }
 }
 
+const EXCLUDED = ["/admin", "/student", "/eligibility", "/contact", "/book-consultation"];
+
 export default function AdsterraNative() {
+  const pathname = usePathname() || "/";
   const [allowed, setAllowed] = useState(false);
   const loaded = useRef(false);
 
@@ -47,7 +51,7 @@ export default function AdsterraNative() {
     document.body.appendChild(script);
   }, [allowed]);
 
-  if (!allowed) return null;
+  if (!allowed || EXCLUDED.some((x) => pathname.startsWith(x))) return null;
   return (
     <div className="mx-auto mt-10 w-full max-w-5xl px-1" aria-label="Advertisement">
       <p className="mb-1 text-center text-[0.65rem] uppercase tracking-[0.18em] text-[#202824]/40">Advertisement</p>

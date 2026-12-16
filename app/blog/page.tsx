@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
 import BlogList from "@/components/BlogList";
-import AdsterraNative from "@/components/AdsterraNative";
 import { fetchPublishedPosts } from "@/lib/blog";
 
 const BASE = "https://n92-eduitalia.pages.dev";
@@ -36,10 +35,7 @@ export default async function BlogPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mt-10">
           {posts.length > 0 ? (
-            <>
-              <BlogList posts={listPosts} />
-              <AdsterraNative />
-            </>
+<BlogList posts={listPosts} />
           ) : (
             <div className="rounded-2xl border border-[#103f35]/15 bg-white p-10 text-center">
               <h2 className="font-display text-2xl font-bold text-[#103f35]">Our first articles are on the way</h2>

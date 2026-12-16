@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui";
 import EssentialsTabs from "@/components/EssentialsTabs";
 import ProductsCatalogue from "@/components/ProductsCatalogue";
-import AdsterraNative from "@/components/AdsterraNative";
 import { fetchProducts } from "@/lib/essentials";
 
 const BASE = "https://n92-eduitalia.pages.dev";
@@ -42,10 +41,7 @@ export default async function StudentProductsPage() {
 
         <div className="mt-8">
           {products.length > 0 ? (
-            <>
-              <ProductsCatalogue products={products} />
-              <AdsterraNative />
-            </>
+<ProductsCatalogue products={products} />
           ) : (
             <div className="rounded-2xl border border-[#103f35]/15 bg-white p-10 text-center">
               <h2 className="font-display text-2xl font-bold text-[#103f35]">Products are being added</h2>

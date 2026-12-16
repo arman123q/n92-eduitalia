@@ -3,6 +3,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AdsterraNative from "@/components/AdsterraNative";
 import Counsellor from "@/components/Counsellor";
 import CookieConsent from "@/components/CookieConsent";
 
@@ -139,6 +140,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Header />
         <main id="top">{children}</main>
+        <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6"><AdsterraNative /></div>
         <Footer />
         <Counsellor />
         <CookieConsent />
