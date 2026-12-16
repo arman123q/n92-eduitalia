@@ -15,6 +15,7 @@ import { ServicesOverview, IeltsHomeBand, RefundHomeBand } from "@/components/Se
 import { JourneySection, ConsultationBand } from "@/components/JourneySection";
 import { ReviewsSection } from "@/components/Testimonials";
 import LatestArticles from "@/components/LatestArticles";
+import AdsterraNative from "@/components/AdsterraNative";
 import type { LucideIcon } from "lucide-react";
 import { Landmark, GraduationCap, FolderCheck, Handshake } from "lucide-react";
 
@@ -269,6 +270,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <div className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+        <AdsterraNative />
+      </div>
     </>
   );
 }
