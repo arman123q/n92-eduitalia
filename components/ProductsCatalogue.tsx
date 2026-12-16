@@ -24,12 +24,21 @@ import { directOfferUrl, sensitiveCategoryKind, SENSITIVE_NOTICES, isInformation
  * Nothing here is scraped or invented.
  */
 export default function ProductsCatalogue({ products }: { products: EssentialProduct[] }) {
-  const categories = useMemo(() => ["All", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))], [products]);
+  const categories = useMemo(() => {
+    const cats = Array.from(new Set(products.map((p) => p.category).filter(Boolean)));
+    // Documents last; purchasable categories first.
+    cats.sort((a, b) => Number(isInformationOnly(a)) - Number(isInformationOnly(b)));
+    return ["All", ...cats];
+  }, [products]);
+  const ordered = useMemo(
+    () => [...products].sort((a, b) => Number(isInformationOnly(a.category)) - Number(isInformationOnly(b.category))),
+    [products],
+  );
   const [active, setActive] = useState("All");
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
-  const visible = products.filter((p) => {
+  const visible = ordered.filter((p) => {
     if (active !== "All" && p.category !== active) return false;
     if (!q) return true;
     return p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
