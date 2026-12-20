@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import AdsterraNative from "@/components/AdsterraNative";
 import Counsellor from "@/components/Counsellor";
 import CookieConsent from "@/components/CookieConsent";
+import HeadingMotion from "@/components/HeadingMotion";
 
 const display = Playfair_Display({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -144,6 +145,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Counsellor />
         <CookieConsent />
+        <HeadingMotion />
       </body>
     </html>
   );

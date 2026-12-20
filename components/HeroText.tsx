@@ -25,13 +25,25 @@ const DEADLINES = [
   { uni: "IUAV, Venice", date: "18 Feb 2027", label: "Application deadline" },
 ];
 
-/** Split headline into letter spans so nearby letters can glow gold. */
+/**
+ * Split headline into letter spans so nearby letters can glow gold.
+ * Letters are grouped per word (.hero-word, nowrap) so a word can never
+ * break across lines — only whole words wrap (e.g. "Dream." stays intact).
+ */
 function Letters({ text }: { text: string }) {
+  const words = text.split(" ").filter(Boolean);
   return (
     <>
-      {text.split("").map((ch, i) => (
-        <span key={i} className="hero-letter" aria-hidden="true">
-          {ch === " " ? "\u00A0" : ch}
+      {words.map((word, wi) => (
+        <span key={wi} aria-hidden="true">
+          <span className="hero-word">
+            {word.split("").map((ch, i) => (
+              <span key={i} className="hero-letter">
+                {ch}
+              </span>
+            ))}
+          </span>
+          {wi < words.length - 1 ? " " : null}
         </span>
       ))}
     </>
@@ -170,7 +182,7 @@ export default function HeroText() {
       <h1
         data-depth="12"
         aria-label={`${c.headlineA} ${c.headlineB}`}
-        className="hero-blur-in font-display mt-4 text-[clamp(2.05rem,10vw,2.7rem)] leading-[1.08] font-black text-[#faf9f5] [text-shadow:0_2px_18px_rgba(8,38,31,0.55)] transition-transform duration-300 ease-out will-change-transform sm:text-6xl lg:text-[4.2rem]"
+        className="hero-blur-in font-display mt-4 text-[clamp(2.7rem,12vw,3.4rem)] leading-[1.02] font-black text-balance text-[#faf9f5] [text-shadow:0_2px_18px_rgba(8,38,31,0.55)] transition-transform duration-300 ease-out will-change-transform sm:text-7xl lg:text-[4.9rem] xl:text-[5.4rem]"
       >
         <Letters text={c.headlineA} />
         <span className="block text-[#e7d3a1]">
@@ -188,17 +200,17 @@ export default function HeroText() {
       </div>
 
       {/* Floating deadline cards */}
-      <div data-depth="-16" className="mt-7 flex flex-wrap gap-3 transition-transform duration-300 ease-out will-change-transform">
+      <div data-depth="-16" className="mt-8 flex flex-wrap gap-4 transition-transform duration-300 ease-out will-change-transform">
         {DEADLINES.map((d, i) => (
           <a
             key={d.uni}
             href="/admissions/"
-            className="hero-deadline-card group rounded-2xl border border-[#e7d3a1]/35 bg-[#08261f]/55 px-4 py-3 backdrop-blur-md"
+            className="hero-deadline-card group min-w-[11.5rem] rounded-3xl border-2 border-[#e7d3a1]/60 bg-[#08261f]/70 px-6 py-5 shadow-[0_18px_45px_rgba(0,0,0,0.45),0_0_28px_rgba(199,160,90,0.35)] backdrop-blur-xl"
             style={{ animationDelay: `${i * 1.4}s` }}
           >
-            <span className="block text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#e7d3a1]">{d.label}</span>
-            <span className="mt-0.5 block font-display text-base font-bold text-[#faf9f5]">{d.uni}</span>
-            <span className="block text-sm font-semibold text-[#e7c87a]">{d.date} →</span>
+            <span className="block text-[0.72rem] font-black uppercase tracking-[0.18em] text-[#e7d3a1]">{d.label}</span>
+            <span className="mt-1 block font-display text-xl font-black text-[#faf9f5]">{d.uni}</span>
+            <span className="mt-0.5 block text-lg font-black text-[#e7c87a]">{d.date} →</span>
           </a>
         ))}
       </div>

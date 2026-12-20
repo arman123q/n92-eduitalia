@@ -272,6 +272,7 @@ body {
   from { filter: blur(16px); opacity: 0; letter-spacing: 0.04em; }
   to { filter: blur(0); opacity: 1; letter-spacing: normal; }
 }
+.hero-word { display: inline-block; white-space: nowrap; }
 .hero-letter { display: inline-block; transition: color 0.18s ease, transform 0.18s ease, text-shadow 0.18s ease; }
 .hero-spotlight {
   position: absolute; inset: 0; z-index: 6; pointer-events: none;
@@ -301,4 +302,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-blur-in, .hero-deadline-card, .hero-trail-dot { animation: none !important; }
   .hero-spotlight, .hero-cursor-ring { display: none !important; }
+}
+
+/* Section heading polish: blur-to-sharp on scroll + letter gold (2026-12-21) */
+.heading-blur { filter: blur(14px); opacity: 0; transform: translateY(18px); transition: filter 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.9s ease, transform 0.9s cubic-bezier(0.22,1,0.36,1); will-change: filter, opacity, transform; }
+.heading-blur.heading-in { filter: blur(0); opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .heading-blur { filter: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }
 }
